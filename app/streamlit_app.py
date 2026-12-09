@@ -17,6 +17,11 @@ from memo import generate_memo_pdf
 from segmentation import SchemaError, TIER_ORDER, compute_risk_tiers, tier_summary
 
 SAMPLE_POOL_PATH = os.path.join(os.path.dirname(__file__), "data", "sample_pool.csv")
+SAMPLE_POOL_NAME = "GS 2017-GS6 / GS7 sample pool"
+SAMPLE_POOL_BLURB = (
+    "Two 2017-vintage conduit CMBS deals, parsed from SEC EDGAR ABS-EE "
+    "filings: 49 active real-estate loans, $1.61B."
+)
 
 STATUS_COLOR = {"Low": "#0ca30c", "Watch": "#fab219", "Elevated": "#ec835a", "Acute": "#d03b3b"}
 
@@ -25,6 +30,14 @@ st.set_page_config(page_title="CRE Credit Risk", page_icon="\U0001F3E2", layout=
 
 def load_sample_pool() -> pd.DataFrame:
     return pd.read_csv(SAMPLE_POOL_PATH)
+
+
+def use_sample_pool():
+    """Score the bundled sample pool and make it the active pool."""
+    df = load_sample_pool()
+    st.session_state["scored"] = compute_risk_tiers(df)
+    st.session_state["raw_df"] = df
+    st.session_state["pool_name"] = SAMPLE_POOL_NAME
 
 
 def reset():
@@ -46,16 +59,10 @@ def screen_select():
     )
 
     if choice.startswith("Use the sample"):
-        st.write(
-            "Two 2017-vintage conduit CMBS deals, parsed from SEC EDGAR ABS-EE "
-            "filings: 49 active real-estate loans, $1.61B."
-        )
+        st.write(SAMPLE_POOL_BLURB)
         if st.button("Run analysis", type="primary"):
-            df = load_sample_pool()
             try:
-                st.session_state["scored"] = compute_risk_tiers(df)
-                st.session_state["raw_df"] = df
-                st.session_state["pool_name"] = "GS 2017-GS6 / GS7 sample pool"
+                use_sample_pool()
                 st.rerun()
             except SchemaError as e:
                 st.error(str(e))
@@ -135,6 +142,16 @@ def screen_detail(scored: pd.DataFrame, pool_name: str):
 
 
 def main():
+    # First visit of a session: show the sample pool's results straight away, so the
+    # landing page is never an empty chooser. "Choose a different pool" still leads to
+    # the chooser, because this flag is set once per session.
+    if "landed" not in st.session_state:
+        st.session_state["landed"] = True
+        try:
+            use_sample_pool()
+        except SchemaError as e:
+            st.error(str(e))
+
     if "scored" not in st.session_state:
         screen_select()
         return
@@ -143,7 +160,10 @@ def main():
     pool_name = st.session_state.get("pool_name", "Uploaded pool")
 
     st.title("CRE Credit Risk")
-    st.caption(pool_name)
+    if pool_name == SAMPLE_POOL_NAME:
+        st.caption(f"{pool_name}. {SAMPLE_POOL_BLURB}")
+    else:
+        st.caption(pool_name)
     if st.button("← Choose a different pool"):
         reset()
         st.rerun()

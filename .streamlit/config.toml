@@ -1,0 +1,5 @@
+# The charts are drawn on a near-white card with dark ink. In dark mode Streamlit
+# repaints chart titles and axis labels in a light color, which makes them unreadable
+# against that card, so the app pins the light theme for every visitor.
+[theme]
+base = "light"
