@@ -61,6 +61,8 @@ segmentation logic should be auditable by a credit reader, not a black box.
 | Watch | 14 | $695.9M | 43.1% |
 | Low | 9 | $198.5M | 12.3% |
 
+![Pool balance by risk tier: 44.6% is Elevated or Acute](analysis/charts/01_tier_distribution.png)
+
 Office carries 61.3% of pool balance but only 40.6% of its own balance sits in
 Elevated/Acute, lower than Retail (53.5%), Mixed Use (58.1%), or Multifamily
 (62.0%). Office is the largest dollar exposure to the wall, not the worst-behaved
